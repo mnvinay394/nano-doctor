@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Insights | Nano-Doctor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <link href="css/dashboard.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+
+    <div class="mobile-topbar d-lg-none">
+        <a class="navbar-brand fw-bold text-gradient m-0" href="dashboard.html">
+            <i class="fa-solid fa-heart-pulse me-2"></i>NANO-DOCTOR
+        </a>
+        <button class="btn btn-outline-custom border-0" id="sidebarToggle">
+            <i class="fa-solid fa-bars fs-4"></i>
+        </button>
+    </div>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header d-none d-lg-block">
+            <a class="navbar-brand fw-bold text-gradient fs-4 text-decoration-none" href="dashboard.html">
+                <i class="fa-solid fa-heart-pulse me-2"></i>NANO-DOCTOR
+            </a>
+        </div>
+        <ul class="nav nav-pills flex-column mb-auto mt-3">
+            <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+            <li class="nav-item"><a href="health-checkin.html" class="nav-link"><i class="fa-solid fa-clipboard-check"></i> Daily Check-in</a></li>
+            
+            <li class="nav-item mt-4 mb-2 ms-3 text-muted small fw-bold text-uppercase">Modules</li>
+            <li class="nav-item"><a href="hydration.html" class="nav-link"><i class="fa-solid fa-droplet text-info"></i> Hydration</a></li>
+            <li class="nav-item"><a href="nutrition.html" class="nav-link"><i class="fa-solid fa-apple-whole text-success"></i> Nutrition</a></li>
+            <li class="nav-item"><a href="sleep.html" class="nav-link"><i class="fa-solid fa-moon text-primary-light"></i> Sleep</a></li>
+            <li class="nav-item"><a href="activity.html" class="nav-link"><i class="fa-solid fa-person-running text-warning"></i> Activity</a></li>
+            <li class="nav-item"><a href="symptoms.html" class="nav-link"><i class="fa-solid fa-stethoscope text-danger"></i> Symptoms</a></li>
+            
+            <li class="nav-item mt-4 mb-2 ms-3 text-muted small fw-bold text-uppercase">Analysis</li>
+            <li class="nav-item"><a href="trends.html" class="nav-link"><i class="fa-solid fa-chart-line"></i> Trends</a></li>
+            <li class="nav-item"><a href="insights.html" class="nav-link active"><i class="fa-solid fa-brain"></i> AI Insights</a></li>
+        </ul>
+        <hr class="border-secondary mx-3">
+        <ul class="nav nav-pills flex-column mb-3">
+            <li class="nav-item"><a href="profile.html" class="nav-link"><i class="fa-solid fa-user"></i> Profile</a></li>
+            <li class="nav-item"><a href="#" class="nav-link text-danger" id="logoutBtn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="dashboard-content">
+        <div class="page-header">
+            <div>
+                <h2 class="page-title">Your Health Insights</h2>
+                <p class="text-muted">AI-powered analysis of your lifestyle patterns over time.</p>
+            </div>
+        </div>
+
+        <div class="row g-4" id="insightsContainer">
+            <!-- Loading Skeleton -->
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-primary-light" role="status"></div>
+                <p class="mt-3 text-muted">Analyzing your data patterns...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const token = localStorage.getItem('nano_token');
+        if (!token) window.location.href = 'login.html';
+
+        document.getElementById('sidebarToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('show');
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('nano_token');
+            localStorage.removeItem('nano_user');
+            window.location.href = 'login.html';
+        });
+
+        function getIcon(type) {
+            const icons = {
+                'Sleep': '<i class="fa-solid fa-moon text-primary-light"></i>',
+                'Hydration': '<i class="fa-solid fa-droplet text-info"></i>',
+                'Activity': '<i class="fa-solid fa-person-running text-warning"></i>',
+                'Nutrition': '<i class="fa-solid fa-apple-whole text-success"></i>',
+                'General': '<i class="fa-solid fa-brain text-secondary"></i>'
+            };
+            return icons[type] || icons['General'];
+        }
+
+        function getBadge(severity) {
+            if(severity === 'Alert') return '<span class="badge bg-danger bg-opacity-25 text-danger">Alert</span>';
+            if(severity === 'Warning') return '<span class="badge bg-warning bg-opacity-25 text-warning">Warning</span>';
+            if(severity === 'Good') return '<span class="badge bg-success bg-opacity-25 text-success">Good</span>';
+            return '<span class="badge bg-info bg-opacity-25 text-info">Info</span>';
+        }
+
+        async function loadInsights() {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/insights', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if(response.status === 401) { window.location.href = 'login.html'; return; }
+                const data = await response.json();
+                
+                const container = document.getElementById('insightsContainer');
+                container.innerHTML = '';
+                
+                if (response.ok && data.insights.length > 0) {
+                    data.insights.forEach(insight => {
+                        container.innerHTML += `
+                            <div class="col-md-6 col-lg-4">
+                                <div class="glass-panel p-4 h-100 d-flex flex-column">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div class="fs-4">${getIcon(insight.type)}</div>
+                                        ${getBadge(insight.severity)}
+                                    </div>
+                                    <h5 class="mb-3">${insight.title}</h5>
+                                    <p class="text-white mb-2 fw-bold">"${insight.insight}"</p>
+                                    <p class="text-muted small flex-grow-1">${insight.explanation || ''}</p>
+                                    ${insight.action ? `<div class="mt-3 p-3 bg-primary bg-opacity-10 border border-primary border-opacity-25 rounded"><small class="fw-bold text-primary-light d-block mb-1">Suggested Action:</small><small class="text-white-50">${insight.action}</small></div>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    container.innerHTML = `<div class="col-12"><div class="alert alert-info glass-panel">No insights generated yet. Continue logging data!</div></div>`;
+                }
+            } catch (error) {
+                console.error('Error fetching insights:', error);
+                document.getElementById('insightsContainer').innerHTML = `<div class="col-12"><div class="alert alert-danger glass-panel">Failed to load insights.</div></div>`;
+            }
+        }
+
+        loadInsights();
+    </script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Nano-Doctor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <link href="css/dashboard.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-sidebar { background: rgba(30, 0, 0, 0.95); border-right: 1px solid rgba(255, 0, 0, 0.2); }
+        .admin-nav-link.active { background: linear-gradient(135deg, #ef4444, #991b1b) !important; box-shadow: 0 4px 14px 0 rgba(239, 68, 68, 0.39) !important; }
+    </style>
+</head>
+<body class="dashboard-body">
+
+    <nav class="sidebar admin-sidebar" id="sidebar">
+        <div class="sidebar-header d-none d-lg-block">
+            <a class="navbar-brand fw-bold text-danger fs-4 text-decoration-none" href="#">
+                <i class="fa-solid fa-user-shield me-2"></i>NANO-ADMIN
+            </a>
+        </div>
+        <ul class="nav nav-pills flex-column mb-auto mt-3">
+            <li class="nav-item">
+                <a href="#" class="nav-link admin-nav-link active">
+                    <i class="fa-solid fa-chart-pie"></i> System Stats
+                </a>
+            </li>
+            <li class="nav-item mt-4 mb-2 ms-3 text-muted small fw-bold text-uppercase">Actions</li>
+            <li class="nav-item">
+                <a href="index.html" class="nav-link text-white">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Main App
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="dashboard-content" id="adminContent" style="display: none;">
+        <div class="page-header border-bottom border-danger border-opacity-25 pb-3">
+            <div>
+                <h2 class="page-title text-danger">Admin Dashboard</h2>
+                <p class="text-muted">System overview and user management.</p>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="glass-panel p-4 text-center border-danger border-opacity-25">
+                    <h5 class="text-muted mb-3">Total Users</h5>
+                    <h2 class="fw-bold text-white mb-0" id="totalUsers">-</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-panel p-4 text-center border-warning border-opacity-25">
+                    <h5 class="text-muted mb-3">Today's Check-ins</h5>
+                    <h2 class="fw-bold text-white mb-0" id="todayCheckins">-</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-panel p-4 text-center border-info border-opacity-25">
+                    <h5 class="text-muted mb-3">Total Symptoms Logged</h5>
+                    <h2 class="fw-bold text-white mb-0" id="totalSymptoms">-</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-panel p-4 border-secondary border-opacity-25">
+            <h5 class="mb-4">Recent Users</h5>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover table-borderless bg-transparent">
+                    <thead>
+                        <tr class="text-muted border-bottom border-secondary">
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Joined At</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <!-- Filled by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Simple Admin Authentication for Demo
+        let adminSecret = sessionStorage.getItem('admin_secret');
+        
+        if (!adminSecret) {
+            adminSecret = prompt("Enter Admin Secret Key:");
+            if (adminSecret) {
+                sessionStorage.setItem('admin_secret', adminSecret);
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
+
+        async function loadAdminStats() {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/admin/stats', {
+                    headers: { 'Admin-Secret': adminSecret }
+                });
+                
+                if (response.status === 403) {
+                    alert('Unauthorized access. Invalid Admin Secret.');
+                    sessionStorage.removeItem('admin_secret');
+                    window.location.href = 'index.html';
+                    return;
+                }
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('adminContent').style.display = 'block';
+                    
+                    document.getElementById('totalUsers').textContent = data.total_users;
+                    document.getElementById('todayCheckins').textContent = data.today_checkins;
+                    document.getElementById('totalSymptoms').textContent = data.total_symptoms;
+                    
+                    const tbody = document.getElementById('usersTableBody');
+                    tbody.innerHTML = '';
+                    data.recent_users.forEach(u => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td class="text-muted">#${u.id}</td>
+                                <td class="fw-bold">${u.name}</td>
+                                <td>${u.email}</td>
+                                <td class="text-muted small">${u.created_at}</td>
+                            </tr>
+                        `;
+                    });
+                }
+            } catch (error) {
+                console.error('Error fetching admin stats:', error);
+                alert("Failed to connect to the backend server.");
+            }
+        }
+
+        loadAdminStats();
+    </script>
+</body>
+</html>

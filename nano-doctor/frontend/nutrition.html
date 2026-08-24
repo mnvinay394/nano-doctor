@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutrition Tracker | Nano-Doctor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <link href="css/dashboard.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+
+    <div class="mobile-topbar d-lg-none">
+        <a class="navbar-brand fw-bold text-gradient m-0" href="dashboard.html">
+            <i class="fa-solid fa-heart-pulse me-2"></i>NANO-DOCTOR
+        </a>
+        <button class="btn btn-outline-custom border-0" id="sidebarToggle">
+            <i class="fa-solid fa-bars fs-4"></i>
+        </button>
+    </div>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header d-none d-lg-block">
+            <a class="navbar-brand fw-bold text-gradient fs-4 text-decoration-none" href="dashboard.html">
+                <i class="fa-solid fa-heart-pulse me-2"></i>NANO-DOCTOR
+            </a>
+        </div>
+        <ul class="nav nav-pills flex-column mb-auto mt-3">
+            <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+            <li class="nav-item"><a href="health-checkin.html" class="nav-link"><i class="fa-solid fa-clipboard-check"></i> Daily Check-in</a></li>
+            
+            <li class="nav-item mt-4 mb-2 ms-3 text-muted small fw-bold text-uppercase">Modules</li>
+            <li class="nav-item"><a href="hydration.html" class="nav-link"><i class="fa-solid fa-droplet text-info"></i> Hydration</a></li>
+            <li class="nav-item"><a href="nutrition.html" class="nav-link active"><i class="fa-solid fa-apple-whole text-success"></i> Nutrition</a></li>
+            <li class="nav-item"><a href="sleep.html" class="nav-link"><i class="fa-solid fa-moon text-primary-light"></i> Sleep</a></li>
+            <li class="nav-item"><a href="activity.html" class="nav-link"><i class="fa-solid fa-person-running text-warning"></i> Activity</a></li>
+            <li class="nav-item"><a href="symptoms.html" class="nav-link"><i class="fa-solid fa-stethoscope text-danger"></i> Symptoms</a></li>
+            
+            <li class="nav-item mt-4 mb-2 ms-3 text-muted small fw-bold text-uppercase">Analysis</li>
+            <li class="nav-item"><a href="trends.html" class="nav-link"><i class="fa-solid fa-chart-line"></i> Trends</a></li>
+            <li class="nav-item"><a href="insights.html" class="nav-link"><i class="fa-solid fa-brain"></i> AI Insights</a></li>
+        </ul>
+        <hr class="border-secondary mx-3">
+        <ul class="nav nav-pills flex-column mb-3">
+            <li class="nav-item"><a href="profile.html" class="nav-link"><i class="fa-solid fa-user"></i> Profile</a></li>
+            <li class="nav-item"><a href="#" class="nav-link text-danger" id="logoutBtn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="dashboard-content">
+        <div class="page-header">
+            <div>
+                <h2 class="page-title">Nutrition Tracker</h2>
+                <p class="text-muted">Log your meals and view estimated nutrient coverage.</p>
+            </div>
+        </div>
+
+        <div id="disclaimerAlert" class="alert alert-info glass-panel border-info mb-4" role="alert">
+            <i class="fa-solid fa-circle-info me-2"></i> <span id="disclaimerText"></span>
+        </div>
+
+        <div id="alertsContainer" class="mb-4"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="glass-panel p-4 h-100">
+                    <h5 class="mb-4">Log Food</h5>
+                    <form id="foodForm">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Date</label>
+                            <input type="date" class="form-control form-control-glass" id="record_date" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Meal Type</label>
+                            <select class="form-select form-control-glass" id="meal_type" required>
+                                <option value="Breakfast">Breakfast</option>
+                                <option value="Lunch">Lunch</option>
+                                <option value="Dinner">Dinner</option>
+                                <option value="Snacks">Snacks</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Food Item</label>
+                            <input type="text" class="form-control form-control-glass" id="food_name" placeholder="e.g. Spinach Salad, Grilled Salmon" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label text-muted">Quantity <small>(Optional)</small></label>
+                            <input type="text" class="form-control form-control-glass" id="quantity" placeholder="e.g. 1 bowl, 200g">
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-100" id="submitBtn">
+                            <i class="fa-solid fa-plus me-2"></i> Add Food
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="glass-panel p-4 h-100">
+                    <h5 class="mb-4 border-bottom border-secondary pb-2">Today's Nutrition Estimation</h5>
+                    
+                    <div class="row g-3 mb-4" id="nutritionGrid">
+                        <!-- Filled by JS -->
+                    </div>
+
+                    <h5 class="mb-3 border-bottom border-secondary pb-2 mt-4">Today's Logs</h5>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover table-borderless bg-transparent">
+                            <thead>
+                                <tr class="text-muted border-bottom border-secondary">
+                                    <th>Meal</th>
+                                    <th>Food Item</th>
+                                    <th>Quantity</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logsTableBody">
+                                <!-- Filled by JS -->
+                            </tbody>
+                        </table>
+                        <p id="noLogsMsg" class="text-muted text-center d-none py-3">No foods logged today.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const token = localStorage.getItem('nano_token');
+        if (!token) window.location.href = 'login.html';
+
+        document.getElementById('sidebarToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('show');
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('nano_token');
+            localStorage.removeItem('nano_user');
+            window.location.href = 'login.html';
+        });
+
+        document.getElementById('record_date').valueAsDate = new Date();
+
+        function getStatusBadge(status) {
+            if(status === 'High') return '<span class="badge bg-success bg-opacity-25 text-success">High</span>';
+            if(status === 'Adequate') return '<span class="badge bg-primary bg-opacity-25 text-primary-light">Adequate</span>';
+            if(status === 'Low') return '<span class="badge bg-warning bg-opacity-25 text-warning">Low</span>';
+            return '<span class="badge bg-secondary bg-opacity-25 text-muted">Unknown</span>';
+        }
+
+        function formatKey(key) {
+            return key.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+        }
+
+        async function loadNutrition() {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/nutrition', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if(response.status === 401) { window.location.href = 'login.html'; return; }
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('disclaimerText').textContent = data.disclaimer;
+                    
+                    // Render Alerts
+                    const alertsContainer = document.getElementById('alertsContainer');
+                    alertsContainer.innerHTML = '';
+                    data.alerts.forEach(alert => {
+                        const div = document.createElement('div');
+                        div.className = 'alert alert-warning glass-panel border-warning text-warning';
+                        div.innerHTML = `<i class="fa-solid fa-triangle-exclamation me-2"></i> ${alert}`;
+                        alertsContainer.appendChild(div);
+                    });
+
+                    // Render Nutrition Grid
+                    const grid = document.getElementById('nutritionGrid');
+                    grid.innerHTML = '';
+                    const nutrients = ['protein', 'fiber', 'calcium', 'iron', 'vitamin_c', 'vitamin_d', 'vitamin_b12'];
+                    
+                    nutrients.forEach(key => {
+                        const status = data.nutrition[key];
+                        grid.innerHTML += `
+                            <div class="col-md-4 col-sm-6">
+                                <div class="p-3 border border-secondary border-opacity-25 rounded bg-dark bg-opacity-25 d-flex justify-content-between align-items-center">
+                                    <span class="text-muted fw-bold">${formatKey(key)}</span>
+                                    ${getStatusBadge(status)}
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    // Render Logs
+                    const tbody = document.getElementById('logsTableBody');
+                    const noLogs = document.getElementById('noLogsMsg');
+                    tbody.innerHTML = '';
+                    
+                    if (data.logs.length === 0) {
+                        noLogs.classList.remove('d-none');
+                    } else {
+                        noLogs.classList.add('d-none');
+                        data.logs.forEach(log => {
+                            tbody.innerHTML += `
+                                <tr>
+                                    <td><span class="badge bg-secondary bg-opacity-25 text-light">${log.meal_type}</span></td>
+                                    <td>${log.food_name}</td>
+                                    <td class="text-muted">${log.quantity || '-'}</td>
+                                </tr>
+                            `;
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching nutrition data:', error);
+            }
+        }
+
+        document.getElementById('foodForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Adding...';
+            submitBtn.disabled = true;
+
+            const payload = {
+                record_date: document.getElementById('record_date').value,
+                meal_type: document.getElementById('meal_type').value,
+                food_name: document.getElementById('food_name').value,
+                quantity: document.getElementById('quantity').value
+            };
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/nutrition', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (response.ok) {
+                    document.getElementById('food_name').value = '';
+                    document.getElementById('quantity').value = '';
+                    loadNutrition(); // Reload data
+                }
+            } catch (error) {
+                console.error('Error adding food:', error);
+            } finally {
+                submitBtn.innerHTML = '<i class="fa-solid fa-plus me-2"></i> Add Food';
+                submitBtn.disabled = false;
+            }
+        });
+
+        loadNutrition();
+    </script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Nano-Doctor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <link href="css/dashboard.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dashboard-body">
+
+    <!-- Mobile Topbar -->
+    <div class="mobile-topbar d-lg-none">
+        <a class="navbar-brand fw-bold text-gradient m-0" href="dashboard.html">
+            <i class="fa-solid fa-heart-pulse me-2"></i>NANO-DOCTOR
+        </a>
+        <button class="btn btn-outline-custom border-0" id="sidebarToggle">
+            <i class="fa-solid fa-bars fs-4"></i>
+        </button>
+    </div>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header d-none d-lg-block">
+            <a class="navbar-brand fw-bold text-gradient fs-4 text-decoration-none" href="dashboard.html">
+                <i class="fa-solid fa-heart-pulse me-2"></i>NANO-DOCTOR
+            </a>
+        </div>
+        <ul class="nav nav-pills flex-column mb-auto mt-3">
+            <li class="nav-item"><a href="dashboard.html" class="nav-link active"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+            <li class="nav-item"><a href="health-checkin.html" class="nav-link"><i class="fa-solid fa-clipboard-check"></i> Daily Check-in</a></li>
+            
+            <li class="nav-item mt-4 mb-2 ms-3 text-muted small fw-bold text-uppercase">Modules</li>
+            <li class="nav-item"><a href="hydration.html" class="nav-link"><i class="fa-solid fa-droplet text-info"></i> Hydration</a></li>
+            <li class="nav-item"><a href="nutrition.html" class="nav-link"><i class="fa-solid fa-apple-whole text-success"></i> Nutrition</a></li>
+            <li class="nav-item"><a href="sleep.html" class="nav-link"><i class="fa-solid fa-moon text-primary-light"></i> Sleep</a></li>
+            <li class="nav-item"><a href="activity.html" class="nav-link"><i class="fa-solid fa-person-running text-warning"></i> Activity</a></li>
+            <li class="nav-item"><a href="symptoms.html" class="nav-link"><i class="fa-solid fa-stethoscope text-danger"></i> Symptoms</a></li>
+            
+            <li class="nav-item mt-4 mb-2 ms-3 text-muted small fw-bold text-uppercase">Analysis</li>
+            <li class="nav-item"><a href="trends.html" class="nav-link"><i class="fa-solid fa-chart-line"></i> Trends</a></li>
+            <li class="nav-item"><a href="insights.html" class="nav-link"><i class="fa-solid fa-brain"></i> AI Insights</a></li>
+        </ul>
+        <hr class="border-secondary mx-3">
+        <ul class="nav nav-pills flex-column mb-3">
+            <li class="nav-item"><a href="profile.html" class="nav-link"><i class="fa-solid fa-user"></i> Profile</a></li>
+            <li class="nav-item"><a href="#" class="nav-link text-danger" id="logoutBtn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="dashboard-content">
+        <div class="page-header d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="page-title">Welcome back, <span id="userName" class="text-primary-light">User</span>!</h2>
+                <p class="text-muted">Here is your wellness summary for today.</p>
+            </div>
+            <a href="health-checkin.html" class="btn btn-primary-custom d-none d-md-block">
+                <i class="fa-solid fa-plus me-2"></i> Log Daily Data
+            </a>
+        </div>
+
+        <div id="noDataAlert" class="alert alert-warning d-none glass-panel border-warning text-warning" role="alert">
+            <i class="fa-solid fa-circle-exclamation me-2"></i> You haven't logged your health data for today. <a href="health-checkin.html" class="alert-link text-warning text-decoration-underline">Check-in now</a> to see your score!
+        </div>
+
+        <div class="row g-4 mb-4">
+            <!-- Wellness Score Card -->
+            <div class="col-lg-5">
+                <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-center align-items-center text-center">
+                    <h5 class="mb-4">Today's Wellness Score</h5>
+                    <div class="progress-ring mb-3">
+                        <svg width="120" height="120">
+                            <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="12" />
+                            <circle id="scoreCircle" cx="60" cy="60" r="54" fill="none" stroke="var(--success-color)" stroke-width="12" stroke-dasharray="339.292" stroke-dashoffset="339.292" stroke-linecap="round" />
+                        </svg>
+                        <div class="progress-text">
+                            <h2 class="mb-0 fw-bold" id="scoreText">0</h2>
+                            <small class="text-muted">/ 100</small>
+                        </div>
+                    </div>
+                    <p class="text-muted small">Project-defined wellness indicator. Not a medical score.</p>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="col-lg-7">
+                <div class="glass-panel p-4 h-100">
+                    <h5 class="mb-4">Score Breakdown</h5>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span><i class="fa-solid fa-droplet text-info me-2"></i>Hydration</span>
+                            <span id="hydPct">0%</span>
+                        </div>
+                        <div class="progress" style="height: 8px; background-color: rgba(255,255,255,0.1);">
+                            <div id="hydBar" class="progress-bar bg-info" role="progressbar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span><i class="fa-solid fa-moon text-primary-light me-2"></i>Sleep</span>
+                            <span id="slpPct">0%</span>
+                        </div>
+                        <div class="progress" style="height: 8px; background-color: rgba(255,255,255,0.1);">
+                            <div id="slpBar" class="progress-bar bg-primary" role="progressbar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span><i class="fa-solid fa-person-running text-warning me-2"></i>Activity</span>
+                            <span id="actPct">0%</span>
+                        </div>
+                        <div class="progress" style="height: 8px; background-color: rgba(255,255,255,0.1);">
+                            <div id="actBar" class="progress-bar bg-warning" role="progressbar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span><i class="fa-solid fa-heart text-danger me-2"></i>Recovery (Mood/Stress)</span>
+                            <span id="recPct">0%</span>
+                        </div>
+                        <div class="progress" style="height: 8px; background-color: rgba(255,255,255,0.1);">
+                            <div id="recBar" class="progress-bar bg-danger" role="progressbar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Summary -->
+        <h4 class="mb-3">Today's Summary</h4>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-panel p-3 stat-card">
+                    <div class="stat-icon bg-info bg-opacity-25 text-info">
+                        <i class="fa-solid fa-glass-water"></i>
+                    </div>
+                    <div class="stat-details">
+                        <p class="text-muted">Water</p>
+                        <h3 id="statWater">- L</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-panel p-3 stat-card">
+                    <div class="stat-icon bg-primary bg-opacity-25 text-primary-light">
+                        <i class="fa-solid fa-bed"></i>
+                    </div>
+                    <div class="stat-details">
+                        <p class="text-muted">Sleep</p>
+                        <h3 id="statSleep">- h</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-panel p-3 stat-card">
+                    <div class="stat-icon bg-warning bg-opacity-25 text-warning">
+                        <i class="fa-solid fa-shoe-prints"></i>
+                    </div>
+                    <div class="stat-details">
+                        <p class="text-muted">Steps</p>
+                        <h3 id="statSteps">-</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-panel p-3 stat-card">
+                    <div class="stat-icon bg-success bg-opacity-25 text-success">
+                        <i class="fa-solid fa-dumbbell"></i>
+                    </div>
+                    <div class="stat-details">
+                        <p class="text-muted">Exercise</p>
+                        <h3 id="statExercise">- m</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Auth Check & Setup
+        const token = localStorage.getItem('nano_token');
+        if (!token) window.location.href = 'login.html';
+        
+        const user = JSON.parse(localStorage.getItem('nano_user'));
+        if (user) document.getElementById('userName').textContent = user.name.split(' ')[0];
+
+        // Sidebar Toggle
+        document.getElementById('sidebarToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('show');
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('nano_token');
+            localStorage.removeItem('nano_user');
+            window.location.href = 'login.html';
+        });
+
+        function setProgressRing(percent, elementId) {
+            const circle = document.getElementById(elementId);
+            const radius = circle.r.baseVal.value;
+            const circumference = radius * 2 * Math.PI;
+            circle.style.strokeDasharray = `${circumference} ${circumference}`;
+            const offset = circumference - (percent / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+            
+            // Color logic
+            if(percent >= 75) circle.style.stroke = "var(--success-color)";
+            else if(percent >= 50) circle.style.stroke = "var(--warning-color)";
+            else circle.style.stroke = "var(--danger-color)";
+        }
+
+        async function loadDashboard() {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/dashboard', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.status === 401) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    if (!data.has_data) {
+                        document.getElementById('noDataAlert').classList.remove('d-none');
+                    } else {
+                        // Populate summary
+                        document.getElementById('statWater').textContent = `${data.summary.water_intake} L`;
+                        document.getElementById('statSleep').textContent = `${data.summary.sleep_duration} h`;
+                        document.getElementById('statSteps').textContent = data.summary.steps.toLocaleString();
+                        document.getElementById('statExercise').textContent = `${data.summary.exercise_duration} m`;
+                    }
+                    
+                    // Update Score Ring
+                    const totalScore = data.score.total;
+                    document.getElementById('scoreText').textContent = totalScore;
+                    setTimeout(() => setProgressRing(totalScore, 'scoreCircle'), 100);
+                    
+                    // Update Progress Bars
+                    document.getElementById('hydBar').style.width = `${data.score.hydration_pct}%`;
+                    document.getElementById('hydPct').textContent = `${data.score.hydration_pct}%`;
+                    
+                    document.getElementById('slpBar').style.width = `${data.score.sleep_pct}%`;
+                    document.getElementById('slpPct').textContent = `${data.score.sleep_pct}%`;
+                    
+                    document.getElementById('actBar').style.width = `${data.score.activity_pct}%`;
+                    document.getElementById('actPct').textContent = `${data.score.activity_pct}%`;
+                    
+                    document.getElementById('recBar').style.width = `${data.score.recovery_pct}%`;
+                    document.getElementById('recPct').textContent = `${data.score.recovery_pct}%`;
+                }
+            } catch (error) {
+                console.error('Failed to load dashboard:', error);
+            }
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>

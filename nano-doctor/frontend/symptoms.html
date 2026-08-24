@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Symptom Analysis | Nano-Doctor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <link href="css/dashboard.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+
+    <div class="mobile-topbar d-lg-none">
+        <a class="navbar-brand fw-bold text-gradient m-0" href="dashboard.html">
+            <i class="fa-solid fa-heart-pulse me-2"></i>NANO-DOCTOR
+        </a>
+        <button class="btn btn-outline-custom border-0" id="sidebarToggle">
+            <i class="fa-solid fa-bars fs-4"></i>
+        </button>
+    </div>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header d-none d-lg-block">
+            <a class="navbar-brand fw-bold text-gradient fs-4 text-decoration-none" href="dashboard.html">
+                <i class="fa-solid fa-heart-pulse me-2"></i>NANO-DOCTOR
+            </a>
+        </div>
+        <ul class="nav nav-pills flex-column mb-auto mt-3">
+            <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+            <li class="nav-item"><a href="health-checkin.html" class="nav-link"><i class="fa-solid fa-clipboard-check"></i> Daily Check-in</a></li>
+            
+            <li class="nav-item mt-4 mb-2 ms-3 text-muted small fw-bold text-uppercase">Modules</li>
+            <li class="nav-item"><a href="hydration.html" class="nav-link"><i class="fa-solid fa-droplet text-info"></i> Hydration</a></li>
+            <li class="nav-item"><a href="nutrition.html" class="nav-link"><i class="fa-solid fa-apple-whole text-success"></i> Nutrition</a></li>
+            <li class="nav-item"><a href="sleep.html" class="nav-link"><i class="fa-solid fa-moon text-primary-light"></i> Sleep</a></li>
+            <li class="nav-item"><a href="activity.html" class="nav-link"><i class="fa-solid fa-person-running text-warning"></i> Activity</a></li>
+            <li class="nav-item"><a href="symptoms.html" class="nav-link active"><i class="fa-solid fa-stethoscope text-danger"></i> Symptoms</a></li>
+            
+            <li class="nav-item mt-4 mb-2 ms-3 text-muted small fw-bold text-uppercase">Analysis</li>
+            <li class="nav-item"><a href="trends.html" class="nav-link"><i class="fa-solid fa-chart-line"></i> Trends</a></li>
+            <li class="nav-item"><a href="insights.html" class="nav-link"><i class="fa-solid fa-brain"></i> AI Insights</a></li>
+        </ul>
+        <hr class="border-secondary mx-3">
+        <ul class="nav nav-pills flex-column mb-3">
+            <li class="nav-item"><a href="profile.html" class="nav-link"><i class="fa-solid fa-user"></i> Profile</a></li>
+            <li class="nav-item"><a href="#" class="nav-link text-danger" id="logoutBtn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="dashboard-content">
+        <div class="page-header">
+            <div>
+                <h2 class="page-title">Symptom Analysis</h2>
+                <p class="text-muted">Analyze your symptoms together with your lifestyle data.</p>
+            </div>
+        </div>
+
+        <div class="alert alert-danger glass-panel border-danger border-opacity-50 text-danger mb-4" role="alert">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i> <strong>Medical Disclaimer:</strong> For potentially serious or severe symptoms, please seek professional medical attention immediately. This tool does NOT replace a doctor and cannot diagnose medical conditions.
+        </div>
+
+        <div id="analysisAlert" class="alert d-none glass-panel border-opacity-50 mb-4" role="alert">
+            <h5 class="alert-heading fw-bold mb-2"><i class="fa-solid fa-microscope me-2"></i>Analysis Result</h5>
+            <p id="analysisText" class="mb-0"></p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="glass-panel p-4 h-100">
+                    <h5 class="mb-4">Log a Symptom</h5>
+                    <form id="symptomForm">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Date</label>
+                            <input type="date" class="form-control form-control-glass" id="record_date" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Symptom</label>
+                            <select class="form-select form-control-glass" id="symptom_id" required>
+                                <option value="" disabled selected>Loading...</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Severity</label>
+                            <select class="form-select form-control-glass" id="severity" required>
+                                <option value="Mild">Mild</option>
+                                <option value="Moderate">Moderate</option>
+                                <option value="Severe">Severe</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Duration <small>(e.g. 2 hours)</small></label>
+                            <input type="text" class="form-control form-control-glass" id="duration" placeholder="e.g. 2 hours">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label text-muted">Frequency</label>
+                            <select class="form-select form-control-glass" id="frequency" required>
+                                <option value="Rarely">Rarely</option>
+                                <option value="Sometimes" selected>Sometimes</option>
+                                <option value="Often">Often</option>
+                                <option value="Constant">Constant</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-100" id="submitBtn">
+                            <i class="fa-solid fa-magnifying-glass-chart me-2"></i> Analyze & Save
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="glass-panel p-4 h-100">
+                    <h5 class="mb-4 border-bottom border-secondary pb-2">Recent Symptom Log (Last 30 Days)</h5>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover table-borderless bg-transparent">
+                            <thead>
+                                <tr class="text-muted border-bottom border-secondary">
+                                    <th>Date</th>
+                                    <th>Symptom</th>
+                                    <th>Severity</th>
+                                    <th>Frequency</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logsTableBody">
+                                <!-- Filled by JS -->
+                            </tbody>
+                        </table>
+                        <p id="noLogsMsg" class="text-muted text-center d-none py-3">No symptoms logged in the last 30 days.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const token = localStorage.getItem('nano_token');
+        if (!token) window.location.href = 'login.html';
+
+        document.getElementById('sidebarToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('show');
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('nano_token');
+            localStorage.removeItem('nano_user');
+            window.location.href = 'login.html';
+        });
+
+        document.getElementById('record_date').valueAsDate = new Date();
+
+        function getSeverityBadge(severity) {
+            if(severity === 'Severe') return '<span class="badge bg-danger bg-opacity-25 text-danger">Severe</span>';
+            if(severity === 'Moderate') return '<span class="badge bg-warning bg-opacity-25 text-warning">Moderate</span>';
+            return '<span class="badge bg-info bg-opacity-25 text-info">Mild</span>';
+        }
+
+        async function loadSymptoms() {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/symptoms', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if(response.status === 401) { window.location.href = 'login.html'; return; }
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Populate Dropdown
+                    const select = document.getElementById('symptom_id');
+                    select.innerHTML = '<option value="" disabled selected>Select a symptom...</option>';
+                    data.available.forEach(s => {
+                        select.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+                    });
+
+                    // Render Logs
+                    const tbody = document.getElementById('logsTableBody');
+                    const noLogs = document.getElementById('noLogsMsg');
+                    tbody.innerHTML = '';
+                    
+                    if (data.records.length === 0) {
+                        noLogs.classList.remove('d-none');
+                    } else {
+                        noLogs.classList.add('d-none');
+                        data.records.forEach(log => {
+                            tbody.innerHTML += `
+                                <tr>
+                                    <td class="text-muted">${log.record_date}</td>
+                                    <td class="fw-bold">${log.name}</td>
+                                    <td>${getSeverityBadge(log.severity)}</td>
+                                    <td class="text-muted small">${log.frequency}</td>
+                                </tr>
+                            `;
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching symptoms data:', error);
+            }
+        }
+
+        document.getElementById('symptomForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analyzing...';
+            submitBtn.disabled = true;
+
+            const payload = {
+                record_date: document.getElementById('record_date').value,
+                symptom_id: document.getElementById('symptom_id').value,
+                severity: document.getElementById('severity').value,
+                duration: document.getElementById('duration').value,
+                frequency: document.getElementById('frequency').value
+            };
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/symptoms', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Show Analysis
+                    const analysisAlert = document.getElementById('analysisAlert');
+                    const analysisText = document.getElementById('analysisText');
+                    
+                    analysisAlert.className = 'alert glass-panel mb-4 ';
+                    if (data.analysis && data.analysis.includes('may be contributing factors')) {
+                        analysisAlert.classList.add('alert-warning', 'border-warning', 'text-warning');
+                    } else {
+                        analysisAlert.classList.add('alert-info', 'border-info', 'text-info');
+                    }
+                    
+                    let extraMsg = '';
+                    if (data.severity === 'Severe') {
+                        extraMsg = '<br><br><strong class="text-danger"><i class="fa-solid fa-bell me-1"></i> You logged a severe symptom. Please consider professional medical evaluation.</strong>';
+                        analysisAlert.className = 'alert glass-panel mb-4 alert-danger border-danger text-danger';
+                    }
+                    
+                    analysisText.innerHTML = (data.analysis || 'Symptom recorded.') + extraMsg;
+                    analysisAlert.classList.remove('d-none');
+                    
+                    // Reset fields
+                    document.getElementById('duration').value = '';
+                    loadSymptoms(); // Reload logs
+                }
+            } catch (error) {
+                console.error('Error adding symptom:', error);
+            } finally {
+                submitBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass-chart me-2"></i> Analyze & Save';
+                submitBtn.disabled = false;
+                window.scrollTo(0,0);
+            }
+        });
+
+        loadSymptoms();
+    </script>
+</body>
+</html>

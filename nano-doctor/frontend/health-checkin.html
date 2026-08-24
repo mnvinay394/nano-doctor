@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Check-in | Nano-Doctor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <link href="css/dashboard.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+
+    <!-- Mobile Topbar -->
+    <div class="mobile-topbar d-lg-none">
+        <a class="navbar-brand fw-bold text-gradient m-0" href="dashboard.html">
+            <i class="fa-solid fa-heart-pulse me-2"></i>NANO-DOCTOR
+        </a>
+        <button class="btn btn-outline-custom border-0" id="sidebarToggle">
+            <i class="fa-solid fa-bars fs-4"></i>
+        </button>
+    </div>
+
+    <!-- Sidebar (Same as Profile) -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header d-none d-lg-block">
+            <a class="navbar-brand fw-bold text-gradient fs-4 text-decoration-none" href="dashboard.html">
+                <i class="fa-solid fa-heart-pulse me-2"></i>NANO-DOCTOR
+            </a>
+        </div>
+        <ul class="nav nav-pills flex-column mb-auto mt-3">
+            <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+            <li class="nav-item"><a href="health-checkin.html" class="nav-link active"><i class="fa-solid fa-clipboard-check"></i> Daily Check-in</a></li>
+            
+            <li class="nav-item mt-4 mb-2 ms-3 text-muted small fw-bold text-uppercase">Modules</li>
+            <li class="nav-item"><a href="hydration.html" class="nav-link"><i class="fa-solid fa-droplet text-info"></i> Hydration</a></li>
+            <li class="nav-item"><a href="nutrition.html" class="nav-link"><i class="fa-solid fa-apple-whole text-success"></i> Nutrition</a></li>
+            <li class="nav-item"><a href="sleep.html" class="nav-link"><i class="fa-solid fa-moon text-primary-light"></i> Sleep</a></li>
+            <li class="nav-item"><a href="activity.html" class="nav-link"><i class="fa-solid fa-person-running text-warning"></i> Activity</a></li>
+            <li class="nav-item"><a href="symptoms.html" class="nav-link"><i class="fa-solid fa-stethoscope text-danger"></i> Symptoms</a></li>
+            
+            <li class="nav-item mt-4 mb-2 ms-3 text-muted small fw-bold text-uppercase">Analysis</li>
+            <li class="nav-item"><a href="trends.html" class="nav-link"><i class="fa-solid fa-chart-line"></i> Trends</a></li>
+            <li class="nav-item"><a href="insights.html" class="nav-link"><i class="fa-solid fa-brain"></i> AI Insights</a></li>
+        </ul>
+        <hr class="border-secondary mx-3">
+        <ul class="nav nav-pills flex-column mb-3">
+            <li class="nav-item"><a href="profile.html" class="nav-link"><i class="fa-solid fa-user"></i> Profile</a></li>
+            <li class="nav-item"><a href="#" class="nav-link text-danger" id="logoutBtn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="dashboard-content">
+        <div class="page-header">
+            <div>
+                <h2 class="page-title">Daily Health Check-in</h2>
+                <p class="text-muted">Record your wellness data for today to generate personalized insights.</p>
+            </div>
+        </div>
+
+        <div class="glass-panel p-4">
+            <div id="alertBox" class="alert d-none" role="alert"></div>
+            
+            <form id="checkinForm">
+                <!-- Date -->
+                <div class="row mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+                    <div class="col-md-4">
+                        <label class="form-label text-primary-light fw-bold">Date of Record</label>
+                        <input type="date" class="form-control form-control-glass" id="record_date" required>
+                    </div>
+                </div>
+
+                <!-- Section 1: Hydration & Sleep -->
+                <h5 class="mb-3 text-primary-light"><i class="fa-solid fa-bed me-2"></i>Hydration & Sleep</h5>
+                <div class="row g-3 mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted">Water Intake (Liters)</label>
+                        <input type="number" step="0.1" class="form-control form-control-glass" id="water_intake" required placeholder="e.g. 2.5">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted">Sleep Duration (Hours)</label>
+                        <input type="number" step="0.5" class="form-control form-control-glass" id="sleep_duration" required placeholder="e.g. 7.5">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted">Sleep Quality</label>
+                        <select class="form-select form-control-glass" id="sleep_quality">
+                            <option value="Poor">Poor</option>
+                            <option value="Fair">Fair</option>
+                            <option value="Good" selected>Good</option>
+                            <option value="Excellent">Excellent</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Section 2: Activity -->
+                <h5 class="mb-3 text-primary-light"><i class="fa-solid fa-person-running me-2"></i>Physical Activity</h5>
+                <div class="row g-3 mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Total Steps</label>
+                        <input type="number" class="form-control form-control-glass" id="steps" value="0">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Exercise Duration (Mins)</label>
+                        <input type="number" class="form-control form-control-glass" id="exercise_duration" value="0">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Exercise Type</label>
+                        <input type="text" class="form-control form-control-glass" id="exercise_type" placeholder="e.g. Running, Gym">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Exercise Intensity</label>
+                        <select class="form-select form-control-glass" id="exercise_intensity">
+                            <option value="Low" selected>Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Section 3: Vitals & Mood -->
+                <h5 class="mb-3 text-primary-light"><i class="fa-solid fa-heart-pulse me-2"></i>Wellness & Vitals</h5>
+                <div class="row g-3 mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Mood</label>
+                        <select class="form-select form-control-glass" id="mood">
+                            <option value="Very Bad">Very Bad</option>
+                            <option value="Bad">Bad</option>
+                            <option value="Neutral" selected>Neutral</option>
+                            <option value="Good">Good</option>
+                            <option value="Excellent">Excellent</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Stress Level</label>
+                        <select class="form-select form-control-glass" id="stress">
+                            <option value="Low" selected>Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Heart Rate (bpm) <small>(Optional)</small></label>
+                        <input type="number" class="form-control form-control-glass" id="heart_rate">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted">Temp (°C) <small>(Optional)</small></label>
+                        <input type="number" step="0.1" class="form-control form-control-glass" id="body_temperature">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary-custom" id="submitBtn">
+                    <i class="fa-solid fa-floppy-disk me-2"></i>Save Daily Check-in
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Auth Check
+        const token = localStorage.getItem('nano_token');
+        if (!token) window.location.href = 'login.html';
+
+        // Sidebar Toggle for Mobile
+        document.getElementById('sidebarToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('show');
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('nano_token');
+            localStorage.removeItem('nano_user');
+            window.location.href = 'login.html';
+        });
+
+        // Set today's date as default
+        document.getElementById('record_date').valueAsDate = new Date();
+
+        // Submit Form
+        document.getElementById('checkinForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const alertBox = document.getElementById('alertBox');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+            submitBtn.disabled = true;
+
+            const payload = {
+                record_date: document.getElementById('record_date').value,
+                water_intake: document.getElementById('water_intake').value,
+                sleep_duration: document.getElementById('sleep_duration').value,
+                sleep_quality: document.getElementById('sleep_quality').value,
+                steps: document.getElementById('steps').value,
+                exercise_duration: document.getElementById('exercise_duration').value,
+                exercise_type: document.getElementById('exercise_type').value,
+                exercise_intensity: document.getElementById('exercise_intensity').value,
+                mood: document.getElementById('mood').value,
+                stress: document.getElementById('stress').value,
+                heart_rate: document.getElementById('heart_rate').value || null,
+                body_temperature: document.getElementById('body_temperature').value || null,
+            };
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/health-checkin', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alertBox.className = 'alert alert-success';
+                    alertBox.textContent = 'Check-in saved successfully! Redirecting to dashboard...';
+                    alertBox.classList.remove('d-none');
+                    setTimeout(() => window.location.href = 'dashboard.html', 1500);
+                } else {
+                    throw new Error(data.message || 'Failed to save check-in');
+                }
+            } catch (error) {
+                alertBox.className = 'alert alert-danger';
+                alertBox.textContent = error.message;
+                alertBox.classList.remove('d-none');
+                submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk me-2"></i>Save Daily Check-in';
+                submitBtn.disabled = false;
+                window.scrollTo(0,0);
+            }
+        });
+    </script>
+</body>
+</html>
